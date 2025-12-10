@@ -1,0 +1,47 @@
+# Dependencies
+node_modules/
+backend/vendor/
+
+# Build artifacts
+artifacts/
+cache/
+backend/main
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Environment variables
+backend/.env
+.env
+.env.local
+.env.*.local
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Test coverage
+coverage/
+*.out
+
+# Hardhat
+cache/
+artifacts/
+
+# Go
+*.test
+*.prof
+

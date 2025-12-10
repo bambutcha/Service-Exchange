@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Service Exchange</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = { darkMode: 'class' }
+    </script>
+</head>
+<body class="bg-gray-900 text-gray-100 min-h-screen">
+    <div class="max-w-4xl mx-auto p-6 space-y-6">
+        <h1 class="text-3xl font-bold mb-8">Service Exchange</h1>
+        
+        <!-- Настройка -->
+        <div class="bg-gray-800 rounded-lg p-6">
+            <h2 class="text-xl font-semibold mb-4">Настройка</h2>
+            <div class="space-y-3">
+                <input type="password" id="privateKey" placeholder="Приватный ключ (64 hex)" 
+                       class="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-md focus:ring-2 focus:ring-blue-500">
+                <div class="flex gap-2">
+                    <button onclick="saveKey()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-md">Сохранить</button>
+                    <button onclick="getStatus()" class="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded-md">Статус</button>
+                </div>
+                <div id="statusResult"></div>
+            </div>
+        </div>
+
+        <!-- Регистрация / Вход -->
+        <div class="bg-gray-800 rounded-lg p-6">
+            <h2 class="text-xl font-semibold mb-4">Регистрация / Вход</h2>
+            <div class="space-y-3">
+                <div class="grid grid-cols-2 gap-3">
+                    <input type="text" id="username" placeholder="Имя" 
+                           class="px-4 py-2 bg-gray-700 border border-gray-600 rounded-md focus:ring-2 focus:ring-blue-500">
+                    <input type="password" id="password" placeholder="Пароль" 
+                           class="px-4 py-2 bg-gray-700 border border-gray-600 rounded-md focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="register()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-md">Регистрация</button>
+                    <button onclick="login()" class="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded-md">Вход</button>
+                    <button onclick="logout()" class="px-4 py-2 bg-red-600 hover:bg-red-700 rounded-md">Выход</button>
+                </div>
+                <div id="authResult"></div>
+            </div>
+        </div>
+
+        <!-- Создать услугу -->
+        <div class="bg-gray-800 rounded-lg p-6">
+            <h2 class="text-xl font-semibold mb-4">Создать услугу</h2>
+            <div class="space-y-3">
+                <textarea id="serviceDesc" placeholder="Описание" 
+                          class="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-md focus:ring-2 focus:ring-blue-500 min-h-[80px]"></textarea>
+                <div class="flex gap-2">
+                    <input type="number" id="servicePrice" placeholder="Цена" min="1" 
+                           class="flex-1 px-4 py-2 bg-gray-700 border border-gray-600 rounded-md focus:ring-2 focus:ring-blue-500">
+                    <button onclick="postService()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-md">Создать</button>
+                </div>
+                <div id="postResult"></div>
+            </div>
+        </div>
+
+        <!-- Услуги -->
+        <div class="bg-gray-800 rounded-lg p-6">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-semibold">Доступные услуги</h2>
+                <button onclick="loadAvailable()" class="px-3 py-1 bg-gray-700 hover:bg-gray-600 rounded-md text-sm">Обновить</button>
+            </div>
+            <div id="availableList" class="space-y-3"></div>
+        </div>
+
+        <div class="bg-gray-800 rounded-lg p-6">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-semibold">Мои услуги</h2>
+                <button onclick="loadMyServices()" class="px-3 py-1 bg-gray-700 hover:bg-gray-600 rounded-md text-sm">Обновить</button>
+            </div>
+            <div id="myServicesList" class="space-y-3"></div>
+        </div>
+
+        <div class="bg-gray-800 rounded-lg p-6">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-semibold">Мои заказы</h2>
+                <button onclick="loadMyOrders()" class="px-3 py-1 bg-gray-700 hover:bg-gray-600 rounded-md text-sm">Обновить</button>
+            </div>
+            <div id="myOrdersList" class="space-y-3"></div>
+        </div>
+
+        <!-- Токены -->
+        <div class="bg-gray-800 rounded-lg p-6">
+            <h2 class="text-xl font-semibold mb-4">Выдача токенов</h2>
+            <div class="bg-yellow-900/30 border border-yellow-700 rounded-md p-3 mb-4 text-sm">
+                Только владелец контракта может выдавать токены
+            </div>
+            <div class="space-y-3">
+                <input type="text" id="tokenRecipient" placeholder="Адрес получателя (0x...)" 
+                       class="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-md focus:ring-2 focus:ring-blue-500">
+                <input type="number" id="tokenAmount" placeholder="Количество" min="1" 
+                       class="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-md focus:ring-2 focus:ring-blue-500">
+                <button onclick="giveTokens()" class="w-full px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-md">Выдать</button>
+                <div id="giveTokensResult"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API = 'http://localhost:8080';
+        
+        window.onload = () => {
+            const saved = localStorage.getItem('privateKey');
+            if (saved) document.getElementById('privateKey').value = saved;
+            if (saved) setTimeout(() => getStatus(), 500);
+        };
+
+        function saveKey() {
+            const key = document.getElementById('privateKey').value.trim();
+            if (key.length === 64 || (key.startsWith('0x') && key.length === 66)) {
+                localStorage.setItem('privateKey', key);
+                showSuccess('statusResult', 'Ключ сохранен');
+            } else {
+                showError('statusResult', 'Неверный формат (64 hex)');
+            }
+        }
+
+        function getPrivateKey() {
+            return document.getElementById('privateKey').value.trim();
+        }
+
+        async function api(method, endpoint, body = null) {
+            const headers = { 'Content-Type': 'application/json' };
+            const key = getPrivateKey();
+            if (key) headers['X-Private-Key'] = key;
+            try {
+                const res = await fetch(API + endpoint, { method, headers, body: body ? JSON.stringify(body) : null });
+                const text = await res.text();
+                let data;
+                try { data = JSON.parse(text); } catch { return { ok: false, error: text }; }
+                return { ok: res.ok, data };
+            } catch (e) {
+                return { ok: false, error: e.message };
+            }
+        }
+
+        function showError(id, msg) {
+            document.getElementById(id).innerHTML = `<div class="bg-red-900/30 border border-red-700 text-red-300 px-4 py-2 rounded-md text-sm">${msg}</div>`;
+        }
+
+        function showSuccess(id, msg) {
+            document.getElementById(id).innerHTML = `<div class="bg-green-900/30 border border-green-700 text-green-300 px-4 py-2 rounded-md text-sm">${msg}</div>`;
+        }
+
+        async function register() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            if (!username || !password) return showError('authResult', 'Заполните поля');
+            const res = await api('POST', '/api/register', { username, password });
+            if (res.ok) {
+                showSuccess('authResult', 'Зарегистрирован');
+                setTimeout(() => getStatus(), 500);
+            } else {
+                showError('authResult', res.data?.error || res.error);
+            }
+        }
+
+        async function login() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            if (!username || !password) return showError('authResult', 'Заполните поля');
+            const res = await api('POST', '/api/login', { username, password });
+            if (res.ok) {
+                showSuccess('authResult', 'Вход выполнен');
+                setTimeout(() => getStatus(), 500);
+            } else {
+                showError('authResult', res.data?.error || res.error);
+            }
+        }
+
+        async function logout() {
+            if (!confirm('Выйти?')) return;
+            const res = await api('POST', '/api/logout');
+            if (res.ok) {
+                showSuccess('authResult', 'Выход выполнен');
+                setTimeout(() => getStatus(), 500);
+            } else {
+                showError('authResult', res.data?.error || res.error);
+            }
+        }
+
+        async function getStatus() {
+            const res = await api('GET', '/api/status');
+            if (res.ok && res.data) {
+                const s = res.data;
+                let text = s.isRegistered 
+                    ? `Зарегистрирован: ${s.username || 'без имени'} | ${s.isLoggedIn ? 'Вход выполнен' : 'Требуется вход'} | Баланс: ${s.balance || '0'}`
+                    : 'Не зарегистрирован';
+                showSuccess('statusResult', text);
+            } else {
+                showError('statusResult', res.data?.error || res.error || 'Ошибка');
+            }
+        }
+
+        async function postService() {
+            const desc = document.getElementById('serviceDesc').value;
+            const price = document.getElementById('servicePrice').value;
+            if (!desc || !price) return showError('postResult', 'Заполните поля');
+            const res = await api('POST', '/api/services', { description: desc, price });
+            if (res.ok) {
+                showSuccess('postResult', 'Услуга создана');
+                document.getElementById('serviceDesc').value = '';
+                document.getElementById('servicePrice').value = '';
+                loadMyServices();
+            } else {
+                showError('postResult', res.data?.error || res.error);
+            }
+        }
+
+        async function loadAvailable() {
+            const res = await api('GET', '/api/services/available');
+            const el = document.getElementById('availableList');
+            el.innerHTML = res.ok && res.data?.services 
+                ? res.data.services.map(s => renderService(s, 'available')).join('')
+                : '<p class="text-gray-400 text-sm">Нет услуг</p>';
+        }
+
+        async function loadMyServices() {
+            const res = await api('GET', '/api/services/my');
+            const el = document.getElementById('myServicesList');
+            el.innerHTML = res.ok && res.data?.services 
+                ? res.data.services.map(s => renderService(s, 'my')).join('')
+                : '<p class="text-gray-400 text-sm">Нет услуг</p>';
+        }
+
+        async function loadMyOrders() {
+            const res = await api('GET', '/api/services/orders');
+            const el = document.getElementById('myOrdersList');
+            el.innerHTML = res.ok && res.data?.services 
+                ? res.data.services.map(s => renderService(s, 'orders')).join('')
+                : '<p class="text-gray-400 text-sm">Нет заказов</p>';
+        }
+
+        function renderService(s, type) {
+            const statusColors = {
+                'available': 'bg-green-900/30 text-green-300 border-green-700',
+                'inprogress': 'bg-yellow-900/30 text-yellow-300 border-yellow-700',
+                'completed': 'bg-blue-900/30 text-blue-300 border-blue-700',
+                'paid': 'bg-purple-900/30 text-purple-300 border-purple-700'
+            };
+            const statusClass = statusColors[s.status.toLowerCase()] || 'bg-gray-700 text-gray-300 border-gray-600';
+            let actions = '';
+            if (type === 'available') {
+                actions = `<button onclick="startOrder(${s.id})" class="px-3 py-1 bg-blue-600 hover:bg-blue-700 rounded-md text-sm">Заказать</button>`;
+            } else if (type === 'my' && s.status === 'InProgress') {
+                actions = `<button onclick="completeWork(${s.id})" class="px-3 py-1 bg-green-600 hover:bg-green-700 rounded-md text-sm">Завершить</button>`;
+            } else if (type === 'orders' && s.status === 'Completed') {
+                actions = `<button onclick="confirmPay(${s.id})" class="px-3 py-1 bg-green-600 hover:bg-green-700 rounded-md text-sm">Оплатить</button>`;
+            }
+            return `
+                <div class="bg-gray-700 rounded-lg p-4 border border-gray-600">
+                    <div class="flex justify-between items-start mb-2">
+                        <h3 class="font-semibold">#${s.id}</h3>
+                        <span class="px-2 py-1 text-xs rounded border ${statusClass}">${s.status}</span>
+                    </div>
+                    <p class="text-gray-300 text-sm mb-2">${s.description}</p>
+                    <div class="text-xs text-gray-400 space-y-1">
+                        <p>Цена: <span class="text-gray-200">${s.price} токенов</span></p>
+                        <p>Провайдер: ${s.provider.substring(0, 10)}...</p>
+                        ${s.client !== '0x0000000000000000000000000000000000000000' ? `<p>Клиент: ${s.client.substring(0, 10)}...</p>` : ''}
+                    </div>
+                    ${actions ? `<div class="mt-3">${actions}</div>` : ''}
+                </div>
+            `;
+        }
+
+        async function startOrder(id) {
+            const res = await api('POST', `/api/services/${id}/order`);
+            if (res.ok) {
+                alert('Заказ создан');
+                loadAvailable();
+                loadMyOrders();
+            } else {
+                alert('Ошибка: ' + (res.data?.error || res.error));
+            }
+        }
+
+        async function completeWork(id) {
+            const res = await api('POST', `/api/services/${id}/complete`);
+            if (res.ok) {
+                alert('Работа завершена');
+                loadMyServices();
+                loadMyOrders();
+            } else {
+                alert('Ошибка: ' + (res.data?.error || res.error));
+            }
+        }
+
+        async function confirmPay(id) {
+            const res = await api('POST', `/api/services/${id}/pay`);
+            if (res.ok) {
+                alert('Оплачено');
+                loadMyOrders();
+                loadMyServices();
+                getStatus();
+            } else {
+                alert('Ошибка: ' + (res.data?.error || res.error));
+            }
+        }
+
+        async function giveTokens() {
+            const recipient = document.getElementById('tokenRecipient').value.trim();
+            const amount = document.getElementById('tokenAmount').value;
+            if (!recipient || !amount) return showError('giveTokensResult', 'Заполните поля');
+            if (!recipient.startsWith('0x') || recipient.length !== 42) return showError('giveTokensResult', 'Неверный адрес');
+            const res = await api('POST', '/api/tokens/give', { to: recipient, amount });
+            if (res.ok) {
+                showSuccess('giveTokensResult', `Токены выданы! TxHash: ${res.data.txHash}`);
+                document.getElementById('tokenRecipient').value = '';
+                document.getElementById('tokenAmount').value = '';
+            } else {
+                showError('giveTokensResult', res.data?.error || res.error || 'Ошибка');
+            }
+        }
+    </script>
+</body>
+</html>
